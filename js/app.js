@@ -40,19 +40,28 @@
   async function init() {
     // Attach all click handlers immediately. Do not make the upload button
     // wait for IndexedDB to finish opening (important on hosted deployments).
+    async function init() {
     setupEvents();
-    try {
-      db = await openDB();
-      books = await dbAction("readonly", "getAll") || [];
-    } catch (e) {
-      console.error("SUNO database initialisation failed:", e);
-      books = [];
-      toast("Local library storage could not be opened. Please check browser storage settings.");
-    }
-    renderLibrary();
+
     loadVoices();
-    if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = loadVoices;
-  }
+
+    if ("speechSynthesis" in window) {
+        speechSynthesis.onvoiceschanged = loadVoices;
+        setTimeout(loadVoices, 250);
+        setTimeout(loadVoices, 1000);
+    }
+
+    try {
+        db = await openDB();
+        books = await dbAction("readonly", "getAll");
+    } catch (e) {
+        console.error("Database error:", e);
+        books = [];
+        toast("Local storage could not be opened.");
+    }
+
+    renderLibrary();
+}
   function setupEvents() {
     ["upload-trigger","welcome-upload","empty-upload"].forEach(id => {
       const button = $(id);
